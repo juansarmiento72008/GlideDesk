@@ -1,0 +1,105 @@
+Synthesizer voice	Words per minute	Input	Expected command	Recognized command	Transcription
+en-us	162	computer open calculator	open:calculator	open:calculator	computer open calculator
+en-us	162	computer open notepad	open:notepad	open:notepad	computer open note pad
+en-us	162	computer show grid	grid	grid	computer show grid
+en-us	162	computer zoom five	zoom:5	zoom:5	computer zoom five
+en-us	162	computer click two	click:2	click:2	computer click two
+en-us	162	computer cancel	cancel	cancel	computer cancel
+en-us	162	computer show numbers	numbers	numbers	computer show numbers
+en-us	162	computer scroll down	down	down	computer scroll down
+en-us	162	computer press tab	tab	tab	computer press tab
+en-us	162	computer volume up	louder	louder	computer volume up
+en-us	162	computer stop listening	stop	stop	computer stop listening
+en-us	162	stop listening	stop	stop	stop listening
+en-us	162	computer confirm	confirm	confirm	computer confirm
+en-us	162	computer switch windows	switch	switch	computer switch windows
+en-us	162	computer open file explorer	open:explorer	open:explorer	computer open file explorer
+en-us	162	computer maximize window	max	max	computer maximize window
+en-us	162	computer move to seven	move:7	REJECT	computer move to eleven
+en-us	162	computer show commands	help	help	computer show commands
+en-us	162	open calculator	IGNORED	IGNORED	-
+en-us	162	click five	IGNORED	IGNORED	-
+en-us	162	what time is it	IGNORED	IGNORED	-
+en-us	162	this is an ordinary conversation	IGNORED	IGNORED	-
+en-us	162	please close the door	IGNORED	IGNORED	-
+en-us	162	she is using a computer to work	IGNORED	IGNORED	-
+en-us	162	I remember you saying that yesterday	IGNORED	IGNORED	-
+en-us	162	where is my book	IGNORED	IGNORED	-
+en-us+f3	154	computer open calculator	open:calculator	open:calculator	computer open calculator
+en-us+f3	154	computer open notepad	open:notepad	open:notepad	computer open note pad
+en-us+f3	154	computer show grid	grid	grid	computer show grid
+en-us+f3	154	computer zoom five	zoom:5	zoom:5	computer zoom five
+en-us+f3	154	computer click two	click:2	click:2	computer click two
+en-us+f3	154	computer cancel	cancel	cancel	computer cancel
+en-us+f3	154	computer show numbers	numbers	numbers	computer show numbers
+en-us+f3	154	computer scroll down	down	down	computer scroll down
+en-us+f3	154	computer press tab	tab	tab	computer press tab
+en-us+f3	154	computer volume up	louder	louder	computer volume up
+en-us+f3	154	computer stop listening	stop	stop	computer stop listening
+en-us+f3	154	stop listening	stop	stop	stop listening
+en-us+f3	154	computer confirm	confirm	confirm	computer confirm
+en-us+f3	154	computer switch windows	switch	switch	computer switch windows
+en-us+f3	154	computer open file explorer	open:explorer	open:explorer	computer open file explorer
+en-us+f3	154	computer maximize window	max	max	computer maximize window
+en-us+f3	154	computer move to seven	move:7	move:7	computer move to seven
+en-us+f3	154	computer show commands	help	help	computer show commands
+en-us+f3	154	open calculator	IGNORED	IGNORED	-
+en-us+f3	154	click five	IGNORED	IGNORED	-
+en-us+f3	154	what time is it	IGNORED	IGNORED	-
+en-us+f3	154	this is an ordinary conversation	IGNORED	IGNORED	-
+en-us+f3	154	please close the door	IGNORED	IGNORED	-
+en-us+f3	154	she is using a computer to work	IGNORED	IGNORED	-
+en-us+f3	154	I remember you saying that yesterday	IGNORED	IGNORED	-
+en-us+f3	154	where is my book	IGNORED	IGNORED	-
+en-us+m2	184	computer open calculator	open:calculator	open:calculator	computer open calculator
+en-us+m2	184	computer open notepad	open:notepad	open:notepad	computer open note pad
+en-us+m2	184	computer show grid	grid	grid	computer show grid
+en-us+m2	184	computer zoom five	zoom:5	zoom:5	computer zoom five
+en-us+m2	184	computer click two	click:2	click:2	computer click two
+en-us+m2	184	computer cancel	cancel	cancel	computer cancel
+en-us+m2	184	computer show numbers	numbers	numbers	computer show numbers
+en-us+m2	184	computer scroll down	down	down	computer scroll down
+en-us+m2	184	computer press tab	tab	tab	computer press tab
+en-us+m2	184	computer volume up	louder	louder	computer volume up
+en-us+m2	184	computer stop listening	stop	stop	computer stop listening
+en-us+m2	184	stop listening	stop	stop	stop listening
+en-us+m2	184	computer confirm	confirm	confirm	computer confirm
+en-us+m2	184	computer switch windows	switch	switch	computer switch windows
+en-us+m2	184	computer open file explorer	open:explorer	open:explorer	computer open file explorer
+en-us+m2	184	computer maximize window	max	max	computer maximize window
+en-us+m2	184	computer move to seven	move:7	move:7	computer move to seven
+en-us+m2	184	computer show commands	help	help	computer show commands
+en-us+m2	184	open calculator	IGNORED	IGNORED	-
+en-us+m2	184	click five	IGNORED	IGNORED	-
+en-us+m2	184	what time is it	IGNORED	IGNORED	-
+en-us+m2	184	this is an ordinary conversation	IGNORED	IGNORED	-
+en-us+m2	184	please close the door	IGNORED	IGNORED	-
+en-us+m2	184	she is using a computer to work	IGNORED	IGNORED	-
+en-us+m2	184	I remember you saying that yesterday	IGNORED	IGNORED	-
+en-us+m2	184	where is my book	IGNORED	IGNORED	-
+en-gb	172	computer open calculator	open:calculator	open:calculator	computer open calculator
+en-gb	172	computer open notepad	open:notepad	open:notepad	computer open note pad
+en-gb	172	computer show grid	grid	grid	computer show grid
+en-gb	172	computer zoom five	zoom:5	zoom:5	computer zoom five
+en-gb	172	computer click two	click:2	click:2	computer click two
+en-gb	172	computer cancel	cancel	cancel	computer cancel
+en-gb	172	computer show numbers	numbers	numbers	computer show numbers
+en-gb	172	computer scroll down	down	down	computer scroll down
+en-gb	172	computer press tab	tab	tab	computer press tab
+en-gb	172	computer volume up	louder	louder	computer volume up
+en-gb	172	computer stop listening	stop	stop	computer stop listening
+en-gb	172	stop listening	stop	stop	stop listening
+en-gb	172	computer confirm	confirm	confirm	computer confirm
+en-gb	172	computer switch windows	switch	switch	computer switch windows
+en-gb	172	computer open file explorer	open:explorer	launch:file explorer mute	computer open file explorer mute
+en-gb	172	computer maximize window	max	max	computer maximize window
+en-gb	172	computer move to seven	move:7	move:7	computer move to seven
+en-gb	172	computer show commands	help	help	computer show commands
+en-gb	172	open calculator	IGNORED	IGNORED	-
+en-gb	172	click five	IGNORED	IGNORED	-
+en-gb	172	what time is it	IGNORED	IGNORED	-
+en-gb	172	this is an ordinary conversation	IGNORED	IGNORED	-
+en-gb	172	please close the door	IGNORED	IGNORED	-
+en-gb	172	she is using a computer to work	IGNORED	IGNORED	-
+en-gb	172	I remember you saying that yesterday	IGNORED	IGNORED	-
+en-gb	172	where is my book	IGNORED	IGNORED	-

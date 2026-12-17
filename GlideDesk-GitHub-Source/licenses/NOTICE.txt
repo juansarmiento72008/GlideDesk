@@ -1,0 +1,37 @@
+Glide Desk 1.0 preview    |    Third-party components
+
+Speech recognition
+Vosk API 0.3.45 and vosk-model-small-en-us-0.15 by Alpha Cephei Inc.
+Model copyright 2020 Alpha Cephei Inc. Apache License 2.0.
+https://alphacephei.com/vosk/models
+https://github.com/alphacep/vosk-api
+https://pypi.org/project/vosk/0.3.45/
+
+The Windows DLLs were extracted without modification from
+vosk-0.3.45-py3-none-win_amd64.whl
+SHA-256 6994ddc68556c7e5730c3b6f6bad13320e3519b13ce3ed2aa25a86724e7c10ac
+
+Only the vosk-model-small-en-us-0.15 data directory was taken from the
+transcribe2texts 1.0.6 distribution on npm. No code from that distribution
+is included. The model configuration was adjusted on December 16, 2026
+for command timing. See speech/model/conf/model.conf and speech/model/README.
+Original package SHA-256
+2d8f93c9f4e5ad40fb6121434bee72d6ddb28867adaac5f92cb1182347c989e3
+
+Runtime dependencies distributed with Vosk
+libgcc_s_seh-1.dll and libstdc++-6.dll are GNU runtime libraries distributed
+under GPLv3 with the GCC Runtime Library Exception. See GPL-3 and GCC-notices.
+https://gcc.gnu.org/
+libwinpthread-1.dll is part of mingw-w64. See winpthreads and BSD notices.
+https://www.mingw-w64.org/
+Portions copyright 1992, 1993 The Regents of the University of California.
+
+C++ standard library, toolchain and data interchange
+The Windows build uses the Zig 0.13.0 toolchain, libc++ and MinGW-w64.
+See LLVM and MinGW-w64 notices.
+The source includes JSON for Modern C++ 3.12.0, by Niels Lohmann.
+https://github.com/nlohmann/json
+See nlohmann-json for the MIT license.
+
+Other product names belong to their respective owners.
+This independent utility is not affiliated with OpenAI, Lenovo or Microsoft.
