@@ -1,0 +1,203 @@
+name: Build GlideDesk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build.yml
+      - GlideDesk-GitHub-Source/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build Windows x64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Read the committed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the source and test the command parser
+        working-directory: GlideDesk-GitHub-Source/source
+        run: |
+          set -euo pipefail
+          for f in main.cpp glide.rc GlideDesk.ico GlideDesk.manifest vendor/nlohmann/json.hpp ../licenses/NOTICE.txt; do
+            test -s "$f" || { echo "Missing file: $f"; exit 1; }
+          done
+          g++ -std=c++17 -O2 -Ivendor test.cpp -o "$RUNNER_TEMP/glidedesk-tests"
+          "$RUNNER_TEMP/glidedesk-tests"
+
+      - name: Download Zig 0.13.0 and verify its published SHA-256
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' -fsSL --retry 4 --max-time 150 -o zig.tar.xz \
+            https://ziglang.org/download/0.13.0/zig-linux-x86_64-0.13.0.tar.xz
+          echo 'd45312e61ebcc48032b77bc4cf7fd6915c11fa16e4aad116b66c9468211230ea  zig.tar.xz' | sha256sum --check
+          tar -xf zig.tar.xz
+          test "$(./zig-linux-x86_64-0.13.0/zig version)" = 0.13.0
+          echo "$RUNNER_TEMP/zig-linux-x86_64-0.13.0" >> "$GITHUB_PATH"
+
+      - name: Compile the application and inspect the Windows executable
+        working-directory: GlideDesk-GitHub-Source/source
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/GlideDesk"
+          mkdir -p "$out"
+          zig rc glide.rc glide.res
+          test -s glide.res
+          zig c++ -target x86_64-windows-gnu -std=c++17 -fno-exceptions -O2 -municode \
+            -Wl,--subsystem,windows -fno-sanitize=undefined -DNDEBUG -Wall -I. -Ivendor \
+            main.cpp glide.res -o "$out/GlideDesk.exe" \
+            -luser32 -lkernel32 -lshell32 -lole32 -loleaut32 -lgdi32 -lgdiplus \
+            -lwinhttp -ldwmapi -luuid -ladvapi32 -lcomctl32 -lwinmm -lwtsapi32 -s
+          file "$out/GlideDesk.exe"
+          objdump -p "$out/GlideDesk.exe" > "$RUNNER_TEMP/pe.txt"
+          grep -F 'pei-x86-64' "$RUNNER_TEMP/pe.txt"
+          grep -F 'Windows GUI' "$RUNNER_TEMP/pe.txt"
+          grep -aFq 'requestedExecutionLevel level="asInvoker" uiAccess="false"' "$out/GlideDesk.exe"
+          cp -R ../licenses "$out/"
+
+      - name: Retrieve the Windows speech libraries and English model
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl --proto '=https' -fsSL --retry 3 --max-time 150 -o vosk.whl \
+            https://files.pythonhosted.org/packages/c0/4c/deb0861f7da9696f8a255f1731bb73e9412cca29c4b3888a3fcb2a930a59/vosk-0.3.45-py3-none-win_amd64.whl
+          echo '6994ddc68556c7e5730c3b6f6bad13320e3519b13ce3ed2aa25a86724e7c10ac  vosk.whl' | sha256sum --check
+          # Only model data is read from the original pinned distribution. No npm code runs.
+          if curl --proto '=https' -fsSL --retry 2 --max-time 120 -o original.tgz \
+            https://registry.npmjs.org/transcribe2texts/-/transcribe2texts-1.0.6.tgz; then
+            echo '2d8f93c9f4e5ad40fb6121434bee72d6ddb28867adaac5f92cb1182347c989e3  original.tgz' | sha256sum --check
+            mv original.tgz model.tgz
+          else
+            curl --proto '=https' -fsSL --retry 3 --max-time 150 -o model.zip \
+              https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip
+          fi
+
+      - name: Verify each speech file against the saved safety revision
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          python3 - <<'PY'
+          import hashlib, tarfile, zipfile
+          from pathlib import Path
+
+          expected = {
+              "libgcc_s_seh-1.dll": "201bf8a54ebb490f93ea4beb20740a483bf67036b90b5720f32d0c746a72d1e9",
+              "libstdc++-6.dll": "a1d96a848a567d7657e152cfe92e2fd62da412968cc11ec8bdb04bf20ebc5747",
+              "libvosk.dll": "9331c2f6a32cf77141af27c9750e79532718f51bbc2e3cea3c60f14ca4251e4e",
+              "libwinpthread-1.dll": "92caeb8a4ea281c674003462a233f3b445b685b0a6f93eb11254feda2dda9cde",
+              "model/README": "c0cf286e4f7783306c5f6469b37db69228fb16803b03cae661edb2d7bba64ebb",
+              "model/am/final.mdl": "75370a0137f9daf8f469dedd7daa4513ae7a621f03240c6e512e2b50b656a7b6",
+              "model/conf/mfcc.conf": "1e2228006d01d805ad1c267fee9f79709ca87ac51bd82b0e3f5c69ba543f0fc4",
+              "model/conf/model.conf": "7547b40fd0d730446e4b206a8f9345b2b55062d141043f4af8bfecf9eb6ea8e9",
+              "model/graph/Gr.fst": "023c8b7e30704a9e37765c635c252e608a02f361235bf94abdcf2a5225d85b20",
+              "model/graph/HCLr.fst": "5caafba3081e1646545ac6bff0dd7a318e53dcbdc86f237909ce1d2ac1293d34",
+              "model/graph/disambig_tid.int": "9ad87cc166d0998f08f758f47a6223a120dfffcbee805c4849c3aa5e6bb3c0fc",
+              "model/graph/phones/word_boundary.int": "da199d9c991e0e84681ddbb34627b915b26302d50a8fdaa23c51e2bc3a50b5c3",
+              "model/ivector/final.dubm": "8c5d7dd69d2122313baaf19f61f35dd3fa18b70c62ac0687e311e1c46e6daca7",
+              "model/ivector/final.ie": "3f37faf90c375b9e4740b569398b5829ed9cc07d19be6d441f72c3b71d7efcc6",
+              "model/ivector/final.mat": "ddd83586dc5f928cda8738b922c85ffe38fc789cb5f9151a712ca12f37265382",
+              "model/ivector/global_cmvn.stats": "33be09afcc80059847a275c3d043b51f1ab954c7c2438ddbbf4745e8ba144ff9",
+              "model/ivector/online_cmvn.conf": "a2f3571754b64297cb7efb2e7ca3df61995c5a45fcbb97188f90613552bb2dfe",
+              "model/ivector/splice.conf": "9f0c5f7c82d18eaf25d8bce470efa9f7741f88411fe428774bc0a9bb69a24756",
+          }
+          target = Path("GlideDesk/speech")
+          tuning = """--min-active=200
+          --max-active=3000
+          --beam=10.0
+          --lattice-beam=2.0
+          --acoustic-scale=1.0
+          --frame-subsampling-factor=3
+          --endpoint.silence-phones=1:2:3:4:5:6:7:8:9:10
+          --endpoint.rule2.min-trailing-silence=0.50
+          --endpoint.rule3.min-trailing-silence=0.68
+          --endpoint.rule4.min-trailing-silence=0.90
+          """
+          def save(key, data):
+              if hashlib.sha256(data).hexdigest() != expected[key]:
+                  raise SystemExit("Unexpected content in " + key)
+              dest = target / key
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(data)
+              print("Verified", key)
+
+          with zipfile.ZipFile("vosk.whl") as wheel:
+              for key in expected:
+                  if key.endswith(".dll"):
+                      match, = [f for f in wheel.infolist() if Path(f.filename).name == key]
+                      save(key, wheel.read(match))
+          model = "vosk-model-small-en-us-0.15/"
+          files = {model + key[6:]: key for key in expected
+                   if key.startswith("model/") and key != "model/conf/model.conf"}
+          if Path("model.tgz").is_file():
+              with tarfile.open("model.tgz", "r|gz") as archive:
+                  for item in archive:
+                      if not item.isfile():
+                          continue
+                      for suffix, key in files.items():
+                          if item.name == suffix or item.name.endswith("/" + suffix):
+                              save(key, archive.extractfile(item).read())
+                              break
+          else:
+              with zipfile.ZipFile("model.zip") as archive:
+                  for name, key in files.items():
+                      if archive.getinfo(name).file_size > 32000000:
+                          raise SystemExit("Oversized model file: " + name)
+                      save(key, archive.read(name))
+          save("model/conf/model.conf", tuning.encode("ascii"))
+          if {p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()} != set(expected):
+              raise SystemExit("Incomplete speech package")
+          PY
+
+      - name: Package the unsigned build with its guide and checksums
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/GlideDesk"
+          cat > Guide.html <<'HTML'
+          <!doctype html><html lang="en"><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>GlideDesk | First voice test</title>
+          <style>
+          body{max-width:43rem;margin:6vh auto;padding:0 6%;font:17px/1.6 "Segoe UI",sans-serif;color:#17313b}
+          h1,h2{line-height:1.15}h2{margin-top:1.6em}strong{color:#075d53}
+          aside{padding:1em;background:#fff3db;border-left:4px solid #bf7300}li{margin-bottom:.55em}
+          </style>
+          <h1>GlideDesk</h1>
+          <aside>Unsigned Windows x64 preview. Keep Windows security enabled. If Windows blocks any file, stop.
+          The build checks cannot verify the microphone or the safety of desktop actions.</aside>
+          <h2>First voice test</h2>
+          <ol><li>Keep the speech folder beside GlideDesk.exe. Use a standard Windows account.
+          Save your work and close sensitive windows before testing.</li>
+          <li>When Windows permits the app and its libraries, select <strong>Practice</strong>.
+          Wait for PRACTICE, then say <strong>Computer, open calculator</strong> in one phrase.
+          Check the transcript. Calculator should stay closed.</li>
+          <li>Say <strong>Stop listening</strong>. Make sure the panel shows MIC OFF.
+          Test <strong>Ctrl + Alt + X</strong> in Practice if the shortcut is shown.</li></ol>
+          <h2>Live commands</h2>
+          <p>Go live allows desktop actions. Some commands take effect immediately.
+          For reviewed actions, check the target and click Confirm within 12 seconds or say Cancel.
+          Keep Direct mode and Local AI guidance off during initial testing.</p>
+          <p>Try “Computer, show grid” and “Computer, hide grid”.
+          To end the session, click Stop listening.</p></html>
+          HTML
+          printf '%s\n' "Source commit: $GITHUB_SHA" 'Unsigned Windows x64 preview. Read Guide.html first.' > BUILD.txt
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+
+      - name: Save the private build for seven days
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: GlideDesk-Windows-x64-unsigned
+          path: ${{ runner.temp }}/GlideDesk/
+          if-no-files-found: error
+          retention-days: 7
