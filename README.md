@@ -4,6 +4,9 @@ GlideDesk is a native Windows voice-control application
 designed to make desktop navigation more accessible
 and efficient through natural voice commands.
 
+<img width="454" height="411" alt="image" src="https://github.com/user-attachments/assets/72df73e6-f82b-4c5b-9aff-c63746c8d3a9" />
+
+
 ## Features
 
 - Hands-free Windows desktop navigation
